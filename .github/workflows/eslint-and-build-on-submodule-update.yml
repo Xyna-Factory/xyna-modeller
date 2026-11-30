@@ -1,0 +1,92 @@
+name: ESLint and Build on Submodule Update
+
+on:
+  repository_dispatch:
+    types: [child-repo-update]
+  workflow_dispatch:
+
+jobs:
+  eslint-and-build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [22.x]
+
+    steps:
+    - uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
+
+    - name: Check out zeta
+      uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
+      with:
+            repository: Xyna-Factory/xyna-zeta
+            path: impl/projects/xyna/src/app/zeta
+            ref: ${{ (github.event.client_payload.repository == 'Xyna-Factory/xyna-zeta' && github.event.client_payload.branch) || 'main' }}
+
+    - name: Check out processmodeller
+      uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
+      with:
+            repository: Xyna-Factory/xyna-process-modeller
+            path: impl/projects/xyna/src/app/xfm/processmodeller
+            ref: ${{ (github.event.client_payload.repository == 'Xyna-Factory/xyna-process-modeller' && github.event.client_payload.branch) || 'main' }}
+
+    - name: Check out processmonitor
+      uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
+      with:
+            repository: Xyna-Factory/xyna-process-monitor
+            path: impl/projects/xyna/src/app/xfm/processmonitor
+            ref: ${{ (github.event.client_payload.repository == 'Xyna-Factory/xyna-process-monitor' && github.event.client_payload.branch) || 'main' }}
+
+    - name: Check out factorymanager
+      uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
+      with:
+            repository: Xyna-Factory/xyna-factory-manager
+            path: impl/projects/xyna/src/app/xfm/factorymanager
+            ref: ${{ (github.event.client_payload.repository == 'Xyna-Factory/xyna-factory-manager' && github.event.client_payload.branch) || 'main' }}
+
+    - name: Check out testfactory
+      uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
+      with:
+            repository: Xyna-Factory/xyna-test-factory
+            path: impl/projects/xyna/src/app/xfm/testfactory
+            ref: ${{ (github.event.client_payload.repository == 'Xyna-Factory/xyna-test-factory' && github.event.client_payload.branch) || 'main' }}
+
+    - name: Check out acm
+      uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
+      with:
+            repository: Xyna-Factory/xyna-xacm
+            path: impl/projects/xyna/src/app/xfm/acm
+            ref: ${{ (github.event.client_payload.repository == 'Xyna-Factory/xyna-xacm' && github.event.client_payload.branch) || 'main' }}
+
+    - name: Check out yggdrasil
+      uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
+      with:
+            repository: Xyna-Factory/xyna-yggdrasil
+            path: impl/projects/xyna/src/app/xfm/yggdrasil
+            ref: ${{ (github.event.client_payload.repository == 'Xyna-Factory/xyna-yggdrasil' && github.event.client_payload.branch) || 'main' }}
+
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e #v6.4.0
+      with:
+        node-version: ${{ matrix.node-version }}
+
+    - name: Run ESLint on parent repo
+      run: |
+        cd impl
+        npm install
+        npm run lint 2>&1 || true
+
+    - name: Build
+      run: |
+        cd impl
+        npm install
+        cd ../script
+        npm install
+        npm run release
+
+    - name: Upload a Build Artifact
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+      with:
+        name: modeller.war
+        path: dist
+        retention-days: 1
