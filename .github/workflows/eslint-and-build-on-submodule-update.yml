@@ -22,7 +22,11 @@ jobs:
         node-version: [22.x]
 
     steps:
-    - uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
+    - name: Check out parent repo
+      uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
+      with:
+        repository: Xyna-Factory/xyna-modeller
+        path: .
 
     - name: Check out zeta
       uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
