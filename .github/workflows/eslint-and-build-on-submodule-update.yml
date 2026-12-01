@@ -31,7 +31,7 @@ jobs:
       with:
         repository: Xyna-Factory/xyna-modeller
         path: .
-        ref: 439-build-and-run-eslint-on-subrepo-prs
+        ref: main
         submodules: true
 
     - name: Check out triggering submodule
