@@ -27,6 +27,7 @@ jobs:
       with:
         repository: Xyna-Factory/xyna-modeller
         path: .
+        ref: 439-build-and-run-eslint-on-subrepo-prs
 
     - name: Check out zeta
       uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
