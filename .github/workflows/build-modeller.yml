@@ -3,7 +3,7 @@ name: Build Xyna Modeller
 on:
   #push:
   #  branches: [ "main" ]
-    
+
   workflow_dispatch:
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
       with:
             repository: Xyna-Factory/xyna-zeta
             path: impl/projects/xyna/src/app/zeta
-            
+
     - name: Check out processmodeller
       uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
       with:
