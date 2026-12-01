@@ -86,7 +86,7 @@ jobs:
       run: |
         cd impl
         npm install
-        npm run lint 2>&1 || true
+        npm run lint:strict 2>&1 || true
 
     - name: Build
       run: |
