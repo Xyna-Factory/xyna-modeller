@@ -1,0 +1,60 @@
+name: ESLint and Build on Submodule Update
+
+on:
+  workflow_call:
+    inputs:
+      repository:
+        description: 'Repository that triggered the workflow'
+        required: true
+        type: string
+      branch:
+        description: 'Branch that triggered the workflow'
+        required: true
+        type: string
+      path:
+        description: 'Path of the triggering submodule'
+        required: true
+        type: string
+  workflow_dispatch:
+
+jobs:
+  eslint-and-build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [22.x]
+
+    steps:
+    - name: Check out parent repo
+      uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
+      with:
+        repository: Xyna-Factory/xyna-modeller
+        path: .
+        ref: main
+        submodules: true
+
+    - name: Check out triggering submodule
+      if: ${{ inputs.repository && inputs.branch && inputs.path }}
+      uses: actions/checkout@1044a6dea927916f2c38ba5aeffbc0a847b1221a #v7
+      with:
+        repository: ${{ inputs.repository }}
+        path: ${{ inputs.path }}
+        ref: ${{ inputs.branch }}
+
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e #v6.4.0
+      with:
+        node-version: ${{ matrix.node-version }}
+
+    - name: Run ESLint on parent repo
+      run: |
+        cd impl
+        npm install
+        npm run lint:strict
+
+    - name: Build
+      run: |
+        cd impl
+        npm install
+        npm run build

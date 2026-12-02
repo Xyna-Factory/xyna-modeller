@@ -12,6 +12,7 @@
     "release": "ng build xyna --configuration=production --extract-licenses",
     "lint": "eslint --color -c eslint.config.js ./projects/xyna/src/app",
     "lint:fix": "npm run lint -- --fix",
+    "lint:strict": "eslint --color -c eslint.config.js --max-warnings 0 ./projects/xyna/src/app",
     "tsc": "tsc"
   },
   "dependencies": {
